@@ -702,8 +702,8 @@ func TestNVME_Connector_GetInitiatorName(t *testing.T) {
 				fields.nvmeLib.EXPECT().GetInitiators(gomock.Any()).Return([]string{"nqn.1988-11.com.dell.mock:01:0000000000000"}, errors.New("failed to read initiator name"))
 			},
 			args:    args{ctx: ctx, info: NVMeVolumeInfo{}},
-			want:    []string{"nqn.1988-11.com.dell.mock:01:0000000000000"},
-			wantErr: false,
+			want:    nil,
+			wantErr: true,
 		},
 	}
 	for _, tt := range tests {

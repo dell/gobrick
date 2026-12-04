@@ -67,6 +67,10 @@ type NVMeConnectorParams struct {
 	// nvmeLib command will run from this chroot
 	Chroot string
 
+	// NVMeCLIPath is an optional absolute nvme-cli binary path checked before the
+	// gonvme default locations; empty or whitespace-only means not configured
+	NVMeCLIPath string
+
 	// timeouts
 	// how long to wait for nvme session to become active after login
 	WaitDeviceTimeout                      time.Duration
@@ -113,6 +117,9 @@ func NewNVMeConnector(params NVMeConnectorParams) *NVMeConnector {
 
 	nvmeOpts := make(map[string]string)
 	nvmeOpts["chrootDirectory"] = params.Chroot
+	if cliPath := strings.TrimSpace(params.NVMeCLIPath); cliPath != "" {
+		nvmeOpts[gonvme.NVMeCLIBinaryPath] = cliPath
+	}
 
 	conn.nvmeLib = gonvme.NewNVMe(nvmeOpts)
 
@@ -262,6 +269,7 @@ func (c *NVMeConnector) GetInitiatorName(ctx context.Context) ([]string, error) 
 	data, err := c.nvmeLib.GetInitiators("")
 	if err != nil {
 		logger.Error(ctx, "failed to read initiator name: %s", err.Error())
+		return nil, err
 	}
 	logger.Info(ctx, "initiator name is: %s", data)
 	return data, nil
